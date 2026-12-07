@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gabriela</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="stage">
+    <header class="ascii-header" aria-label="Gabriela">
+      <pre class="ascii-name" aria-hidden="true">  ____    _    ____  ____  ___ _____ _        _
+ / ___|  / \  | __ )|  _ \|_ _| ____| |      / \
+| |  _  / _ \ |  _ \| |_) || ||  _| | |     / _ \
+| |_| |/ ___ \| |_) |  _ < | || |___| |___ / ___ \
+ \____/_/   \_\____/|_| \_\___|_____|_____/_/   \_\</pre>
+    </header>
+
+    <div class="pack-wrapper" id="packWrapper">
+      <button class="booster" id="booster" type="button" aria-label="Abrir pacote">
+        <div class="booster-tear" id="boosterTear">
+          <div class="crimp"></div>
+          <div class="tear-line"></div>
+        </div>
+        <div class="booster-body" id="boosterBody">
+          <div class="foil-shine"></div>
+          <div class="booster-inner">
+            <span class="booster-tag">EDIÇÃO ESPECIAL</span>
+            <div class="booster-emblem" aria-hidden="true">
+              <svg viewBox="0 0 100 100" width="88" height="88" fill="none">
+                <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.45"/>
+                <circle cx="50" cy="50" r="30" stroke="currentColor" stroke-width="2.4"/>
+                <path d="M20 50H39M61 50H80" stroke="currentColor" stroke-width="2.4"/>
+                <circle cx="50" cy="50" r="10" stroke="currentColor" stroke-width="2.4"/>
+                <circle cx="50" cy="50" r="3.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <span class="booster-title">TCG PACK</span>
+            <span class="booster-hint">clicar para abrir</span>
+          </div>
+          <div class="crimp"></div>
+        </div>
+      </button>
+      <div class="flash-burst" id="flashBurst" aria-hidden="true"></div>
+    </div>
+
+    <section class="reveal hidden" id="reveal">
+      <div class="hero-scene">
+        <canvas class="ascii-canvas" id="mainCanvas"></canvas>
+      </div>
+
+      <div class="fish-scene">
+        <canvas class="ascii-canvas" id="fishCanvas"></canvas>
+      </div>
+
+      <blockquote class="dedication">
+        <span class="dedication-line" aria-hidden="true"></span>
+        <p class="dedication-main">Para os olhos e o sorriso mais lindos que eu tive o prazer de olhar</p>
+        <p class="dedication-sub">(por foto, mas espero ver pessoalmente logo)</p>
+        <footer>— Otávio</footer>
+      </blockquote>
+
+      <div class="invite-card" id="inviteCard">
+        <span class="invite-tag">CONVITE · SÁBADO 12/12 · 15H</span>
+        <p class="invite-question">Aceita sair comigo nesse sábado, 12/12, às 15h?</p>
+        <p class="invite-plan">Shopping, abrir uns boosters de Pokémon juntos e comer hambúrguer — do jeito que você sugeriu.</p>
+        <div class="invite-actions">
+          <a class="invite-btn invite-accept" id="acceptBtn" href="https://wa.me/555381302541?text=Aceito%20%3A)" target="_blank" rel="noopener noreferrer">aceito</a>
+          <button class="invite-btn invite-decline" id="declineBtn" type="button">recusar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
