@@ -6,6 +6,236 @@ const mainCanvas = document.getElementById("mainCanvas");
 const mainCtx = mainCanvas.getContext("2d");
 const fishCanvas = document.getElementById("fishCanvas");
 const fishCtx = fishCanvas.getContext("2d");
+const sakuraBg = document.getElementById("sakuraBg");
+const sakuraCtx = sakuraBg.getContext("2d");
+const musicToggle = document.getElementById("musicToggle");
+const musicLabel = document.getElementById("musicLabel");
+
+const YT_VIDEO_ID = "N1D9oUSjigQ";
+let ytPlayer = null;
+let ytReady = false;
+let pendingPlay = false;
+let isPlaying = false;
+
+function updateMusicUI(playing) {
+  isPlaying = playing;
+  musicToggle.classList.toggle("playing", playing);
+  musicLabel.textContent = playing ? "som" : "mudo";
+}
+
+function initYouTubePlayer() {
+  if (ytPlayer || !window.YT || !window.YT.Player) return;
+  ytPlayer = new window.YT.Player("ytPlayer", {
+    height: "1",
+    width: "1",
+    videoId: YT_VIDEO_ID,
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      loop: 1,
+      modestbranding: 1,
+      playsinline: 1,
+      playlist: YT_VIDEO_ID,
+      rel: 0
+    },
+    events: {
+      onReady: () => {
+        ytReady = true;
+        if (pendingPlay) {
+          pendingPlay = false;
+          startMusic();
+        }
+      },
+      onStateChange: (e) => {
+        if (e.data === window.YT.PlayerState.PLAYING) {
+          updateMusicUI(true);
+        } else if (e.data === window.YT.PlayerState.PAUSED) {
+          updateMusicUI(false);
+        } else if (e.data === window.YT.PlayerState.ENDED) {
+          ytPlayer.playVideo();
+        }
+      }
+    }
+  });
+}
+
+window.onYouTubeIframeAPIReady = initYouTubePlayer;
+if (window.YT && window.YT.Player) {
+  initYouTubePlayer();
+}
+
+function startMusic() {
+  if (!ytReady || !ytPlayer) {
+    pendingPlay = true;
+    return;
+  }
+  try {
+    ytPlayer.unMute();
+    ytPlayer.setVolume(45);
+    ytPlayer.playVideo();
+    updateMusicUI(true);
+  } catch {
+    updateMusicUI(false);
+  }
+}
+
+musicToggle.addEventListener("click", () => {
+  if (!ytReady || !ytPlayer) return;
+  if (isPlaying) {
+    ytPlayer.pauseVideo();
+    updateMusicUI(false);
+  } else {
+    ytPlayer.unMute();
+    ytPlayer.setVolume(45);
+    ytPlayer.playVideo();
+    updateMusicUI(true);
+  }
+});
+
+let bgW = 0;
+let bgH = 0;
+let bgTime = 0;
+const petals = [];
+const motes = [];
+
+function initSakuraBg() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  bgW = window.innerWidth;
+  bgH = window.innerHeight;
+  sakuraBg.width = Math.round(bgW * dpr);
+  sakuraBg.height = Math.round(bgH * dpr);
+  sakuraCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (petals.length === 0) {
+    const petalCount = bgW < 640 ? 28 : 44;
+    for (let i = 0; i < petalCount; i += 1) {
+      const depth = 0.35 + Math.random() * 0.85;
+      petals.push({
+        x: Math.random() * bgW,
+        y: Math.random() * bgH,
+        size: (6 + Math.random() * 7) * depth,
+        vx: (0.28 + Math.random() * 0.45) * depth,
+        vy: (0.45 + Math.random() * 0.72) * depth,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
+        flip: Math.random() * Math.PI * 2,
+        flipSpeed: 0.018 + Math.random() * 0.026,
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: 0.35 + Math.random() * 0.55,
+        alpha: 0.22 + depth * 0.48,
+        hue: Math.random()
+      });
+    }
+
+    const moteCount = bgW < 640 ? 18 : 30;
+    for (let i = 0; i < moteCount; i += 1) {
+      motes.push({
+        x: Math.random() * bgW,
+        y: Math.random() * bgH,
+        r: 0.8 + Math.random() * 1.6,
+        vy: -0.12 - Math.random() * 0.22,
+        vx: (Math.random() - 0.5) * 0.16,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.02 + Math.random() * 0.03
+      });
+    }
+  }
+}
+
+function drawSakuraPetal(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  const scaleY = 0.38 + Math.abs(Math.cos(p.flip)) * 0.62;
+  ctx.scale(1, scaleY);
+
+  const s = p.size;
+  const grad = ctx.createRadialGradient(0, -s * 0.15, s * 0.08, 0, 0, s);
+  if (p.hue > 0.45) {
+    grad.addColorStop(0, `rgba(255, 240, 247, ${p.alpha})`);
+    grad.addColorStop(0.55, `rgba(248, 172, 204, ${p.alpha * 0.92})`);
+    grad.addColorStop(1, `rgba(226, 118, 162, ${p.alpha * 0.65})`);
+  } else {
+    grad.addColorStop(0, `rgba(255, 228, 240, ${p.alpha})`);
+    grad.addColorStop(0.6, `rgba(242, 146, 186, ${p.alpha * 0.88})`);
+    grad.addColorStop(1, `rgba(198, 96, 142, ${p.alpha * 0.55})`);
+  }
+
+  ctx.shadowColor = `rgba(248, 152, 194, ${p.alpha * 0.55})`;
+  ctx.shadowBlur = s > 9 ? 10 : 5;
+  ctx.fillStyle = grad;
+
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.85);
+  ctx.bezierCurveTo(-s * 0.85, s * 0.35, -s * 0.92, -s * 0.58, -s * 0.24, -s * 0.88);
+  ctx.lineTo(0, -s * 0.56);
+  ctx.lineTo(s * 0.24, -s * 0.88);
+  ctx.bezierCurveTo(s * 0.92, -s * 0.58, s * 0.85, s * 0.35, 0, s * 0.85);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderSakuraBg() {
+  sakuraCtx.clearRect(0, 0, bgW, bgH);
+  bgTime += 0.012;
+
+  const glowX = bgW * (0.5 + Math.sin(bgTime * 0.35) * 0.06);
+  const glowY = bgH * (0.28 + Math.cos(bgTime * 0.28) * 0.04);
+  const aura = sakuraCtx.createRadialGradient(glowX, glowY, 10, glowX, glowY, Math.max(bgW, bgH) * 0.65);
+  aura.addColorStop(0, "rgba(244, 134, 182, 0.11)");
+  aura.addColorStop(0.45, "rgba(154, 86, 142, 0.05)");
+  aura.addColorStop(1, "rgba(13, 11, 18, 0)");
+  sakuraCtx.fillStyle = aura;
+  sakuraCtx.fillRect(0, 0, bgW, bgH);
+
+  for (let i = 0; i < motes.length; i += 1) {
+    const m = motes[i];
+    m.x += m.vx + Math.sin(bgTime + m.phase) * 0.12;
+    m.y += m.vy;
+    m.phase += m.speed;
+
+    if (m.y < -10) {
+      m.y = bgH + 10;
+      m.x = Math.random() * bgW;
+    }
+    if (m.x < -10) m.x = bgW + 10;
+    if (m.x > bgW + 10) m.x = -10;
+
+    const pulse = 0.18 + (0.5 + 0.5 * Math.sin(m.phase)) * 0.45;
+    sakuraCtx.beginPath();
+    sakuraCtx.fillStyle = `rgba(255, 210, 232, ${pulse})`;
+    sakuraCtx.shadowColor = "rgba(255, 170, 210, 0.6)";
+    sakuraCtx.shadowBlur = 8;
+    sakuraCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+    sakuraCtx.fill();
+  }
+  sakuraCtx.shadowBlur = 0;
+
+  const breeze = Math.sin(bgTime * 0.7) * 0.45;
+  for (let i = 0; i < petals.length; i += 1) {
+    const p = petals[i];
+    p.x += p.vx + breeze + Math.sin(bgTime * 1.4 + p.swayPhase) * p.swayAmp;
+    p.y += p.vy;
+    p.rot += p.rotSpeed;
+    p.flip += p.flipSpeed;
+
+    if (p.y > bgH + 24) {
+      p.y = -24;
+      p.x = Math.random() * (bgW + 120) - 60;
+    }
+    if (p.x > bgW + 30) {
+      p.x = -24;
+    }
+    if (p.x < -30) {
+      p.x = bgW + 24;
+    }
+
+    drawSakuraPetal(sakuraCtx, p);
+  }
+}
 
 const RAMP = " .,:;-=+*#%@$";
 
@@ -58,6 +288,7 @@ function setupCanvas(canvas, ctx, cols, rows, maxW) {
 function resizeAll() {
   [mainCellW, mainCellH] = setupCanvas(mainCanvas, mainCtx, MAIN_COLS, MAIN_ROWS, 680);
   [fishCellW, fishCellH] = setupCanvas(fishCanvas, fishCtx, FISH_COLS, FISH_ROWS, 320);
+  initSakuraBg();
 }
 
 function sdSphere(px, py, pz, cx, cy, cz, r) {
@@ -412,6 +643,7 @@ function renderFishScene() {
 
 function loop() {
   if (!running) return;
+  renderSakuraBg();
   renderMainScene();
   renderFishScene();
 
@@ -439,6 +671,7 @@ booster.addEventListener("pointerleave", () => {
 
 booster.addEventListener("click", () => {
   if (booster.classList.contains("ripping")) return;
+  startMusic();
   booster.style.transform = "";
   booster.classList.add("ripping");
 

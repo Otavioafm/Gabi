@@ -14,6 +14,7 @@
 </head>
 
 <body>
+  <canvas class="sakura-bg" id="sakuraBg" aria-hidden="true"></canvas>
   <main class="stage">
     <header class="ascii-header" aria-label="Gabriela">
       <pre class="ascii-name" aria-hidden="true">  ____    _    ____  ____  ___ _____ _        _
@@ -82,6 +83,14 @@
     </section>
   </main>
 
+  <div class="yt-host" aria-hidden="true"><div id="ytPlayer"></div></div>
+
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="Alternar música">
+    <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span id="musicLabel">som</span>
+  </button>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="script.js"></script>
 </body>
 

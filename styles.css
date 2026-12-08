@@ -29,7 +29,24 @@ body.opened {
   padding: 26px 16px 36px;
 }
 
+.sakura-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+body.opened .sakura-bg {
+  opacity: 1;
+}
+
 .stage {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 720px;
   display: flex;
@@ -455,4 +472,86 @@ body.opened {
   position: fixed;
   z-index: 40;
   transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yt-host {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  left: -9999px;
+  top: -9999px;
+}
+
+.music-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 164, 192, 0.32);
+  background: rgba(20, 16, 26, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f3c4d6;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s ease;
+}
+
+body.opened .music-toggle {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.music-toggle:hover {
+  border-color: rgba(244, 164, 192, 0.7);
+}
+
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.music-bars span {
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: #f4a4c2;
+  transition: height 0.2s ease;
+}
+
+.music-toggle.playing .music-bars span:nth-child(1) {
+  animation: barBounce 0.75s ease-in-out infinite alternate;
+}
+
+.music-toggle.playing .music-bars span:nth-child(2) {
+  animation: barBounce 0.55s ease-in-out 0.2s infinite alternate;
+}
+
+.music-toggle.playing .music-bars span:nth-child(3) {
+  animation: barBounce 0.85s ease-in-out 0.1s infinite alternate;
+}
+
+@keyframes barBounce {
+  0% {
+    height: 3px;
+  }
+  100% {
+    height: 11px;
+  }
 }
