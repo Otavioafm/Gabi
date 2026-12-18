@@ -4,11 +4,9 @@ const ctx = canvas.getContext("2d");
 const greeting = document.getElementById("greeting");
 const poem = document.getElementById("poem");
 
-// Máscara em baixa resolução: 1 pixel = 1 caractere da grade
 const maskCanvas = document.createElement("canvas");
 const mctx = maskCanvas.getContext("2d", { willReadFrequently: true });
 
-// Texto de fundo bem sutil, pré-renderizado
 const bgCanvas = document.createElement("canvas");
 const bgCtx = bgCanvas.getContext("2d");
 
@@ -20,11 +18,9 @@ const WORDS = [
   "divertida", "talentosa", "a melhor dev de pelotas", "gabriela", "perfeita"
 ];
 
-// Cena lógica (a rosa é desenhada nessas coordenadas, sem zoom)
 const SCENE_W = 640;
 const SCENE_H = 920;
 
-// Linha do tempo mais ágil (segundos)
 const T = {
   stem: [0.15, 3.2],
   leafL: [1.55, 3.35],
@@ -50,7 +46,6 @@ let stream = "";
 
 let timer, vis, flash, colR, colG, colB, jitter;
 
-// Partículas de brilho flutuantes
 const SPARK_CHARS = ["·", "✦", "*", "·", "+"];
 const sparks = [];
 const glints = [];
@@ -96,7 +91,6 @@ function resize() {
   canvas.height = Math.round(height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Grade um pouco mais fina para dar bastante detalhe à rosa
   fontSize = width < 520 ? 8 : 9;
   ctx.font = `400 ${fontSize}px "JetBrains Mono", monospace`;
   charW = ctx.measureText("M").width;
@@ -142,8 +136,6 @@ function drawBackgroundText() {
   }
 }
 
-/* ---------- desenho detalhado da rosa (na máscara) ---------- */
-
 const STEM_B = { x: 320, y: 912 };
 const STEM_C = { x: 274, y: 650 };
 const STEM_T = { x: 320, y: 356 };
@@ -184,7 +176,7 @@ function drawStem(c, s, sway) {
   c.lineJoin = "round";
 
   const steps = 48;
-  // Sombra externa suave do caule
+
   c.beginPath();
   for (let i = 0; i <= steps; i += 1) {
     const p = stemPoint((i / steps) * s, sway);
@@ -195,7 +187,6 @@ function drawStem(c, s, sway) {
   c.lineWidth = 13;
   c.stroke();
 
-  // Corpo verde do caule (tom mais sereno)
   c.beginPath();
   for (let i = 0; i <= steps; i += 1) {
     const p = stemPoint((i / steps) * s, sway);
@@ -206,7 +197,6 @@ function drawStem(c, s, sway) {
   c.lineWidth = 9.5;
   c.stroke();
 
-  // Brilho lateral bem discreto
   c.beginPath();
   for (let i = 0; i <= steps; i += 1) {
     const p = stemPoint((i / steps) * s, sway);
@@ -217,7 +207,6 @@ function drawStem(c, s, sway) {
   c.lineWidth = 2.4;
   c.stroke();
 
-  // Espinhos visíveis e elegantes alternados ao longo do caule (acima do texto)
   const thorns = [
     { at: 0.27, dir: -1, sz: 0.95 },
     { at: 0.36, dir: 1, sz: 1.0 },
@@ -241,7 +230,6 @@ function drawDetailedLeaf(c, x, y, ang, len, wid) {
   c.translate(x, y);
   c.rotate(ang);
 
-  // Metade superior (mais iluminada)
   c.beginPath();
   c.moveTo(0, 0);
   c.bezierCurveTo(len * 0.28, -wid * 0.85, len * 0.72, -wid * 0.68, len, 0);
@@ -253,7 +241,6 @@ function drawDetailedLeaf(c, x, y, ang, len, wid) {
   c.fillStyle = gTop;
   c.fill();
 
-  // Metade inferior (mais sombreada)
   c.beginPath();
   c.moveTo(0, 0);
   c.bezierCurveTo(len * 0.28, wid * 0.85, len * 0.72, wid * 0.68, len, 0);
@@ -265,7 +252,6 @@ function drawDetailedLeaf(c, x, y, ang, len, wid) {
   c.fillStyle = gBot;
   c.fill();
 
-  // Borda luminosa sutil
   c.beginPath();
   c.moveTo(0, 0);
   c.bezierCurveTo(len * 0.28, -wid * 0.85, len * 0.72, -wid * 0.68, len, 0);
@@ -273,7 +259,6 @@ function drawDetailedLeaf(c, x, y, ang, len, wid) {
   c.lineWidth = 1.8;
   c.stroke();
 
-  // Nervura central
   c.beginPath();
   c.moveTo(2, 0);
   c.quadraticCurveTo(len * 0.5, -wid * 0.04, len * 0.94, 0);
@@ -281,7 +266,6 @@ function drawDetailedLeaf(c, x, y, ang, len, wid) {
   c.lineWidth = 2.6;
   c.stroke();
 
-  // Nervuras secundárias
   c.strokeStyle = "rgba(20, 58, 30, 0.72)";
   c.lineWidth = 1.5;
   for (let i = 1; i <= 4; i += 1) {
@@ -306,7 +290,6 @@ function drawLeafSprig(c, x, y, baseAng, k, size) {
   const ex = x + Math.cos(baseAng) * stemLen;
   const ey = y + Math.sin(baseAng) * stemLen;
 
-  // Galhinho
   c.beginPath();
   c.moveTo(x, y);
   c.lineTo(ex, ey);
@@ -315,10 +298,8 @@ function drawLeafSprig(c, x, y, baseAng, k, size) {
   c.lineCap = "round";
   c.stroke();
 
-  // Folíolo principal
   drawDetailedLeaf(c, ex, ey, baseAng, 118 * size * e, 44 * size * e);
 
-  // Dois folíolos laterais menores
   const sub = easeOut(clamp01((k - 0.25) / 0.75));
   if (sub > 0.01) {
     const mx = lerp(x, ex, 0.58);
@@ -360,7 +341,6 @@ function drawSepal(c, x, y, ang, len, wid) {
   c.restore();
 }
 
-// 5 camadas ricas de pétalas para uma rosa bem detalhada
 const LAYERS = [
   {
     n: 6, offset: 0, spread: 10, delay: 0.0,
@@ -396,7 +376,6 @@ function drawPetal(c, bx, by, ang, L, W, sq, layer, openFrac) {
   const py = dx;
   const P = (a, b) => [bx + dx * a + px * b, by + (dy * a + py * b) * sq];
 
-  // Borda levemente ondulada / coração típico de pétala de rosa
   const dip = L * (0.04 + 0.03 * openFrac);
   const p0 = P(0, 0);
   const l1 = P(L * 0.24, W * 0.56);
@@ -422,12 +401,10 @@ function drawPetal(c, bx, by, ang, L, W, sq, layer, openFrac) {
   c.fillStyle = g;
   c.fill();
 
-  // Contorno escuro para separar bem as camadas de pétalas
   c.strokeStyle = "#26020b";
   c.lineWidth = 3.2;
   c.stroke();
 
-  // Nervuras sutis dentro da pétala para textura na grade
   c.strokeStyle = "rgba(45, 2, 14, 0.28)";
   c.lineWidth = 1.6;
   for (const offset of [-0.22, 0, 0.22]) {
@@ -439,7 +416,6 @@ function drawPetal(c, bx, by, ang, L, W, sq, layer, openFrac) {
     c.stroke();
   }
 
-  // Borda superior clara/iluminada (dobra da pétala)
   c.beginPath();
   c.moveTo(l2[0], l2[1]);
   c.quadraticCurveTo(lShoulder[0], lShoulder[1], tip[0], tip[1]);
@@ -458,7 +434,6 @@ function drawFlower(c, bud, open, sway) {
   c.translate(FLOWER.x + sway, FLOWER.y);
   c.scale(g, g);
 
-  // Sépalas verdes
   const sepals = [
     [-150, -210], [-122, -168], [-90, -90], [-58, -12], [-30, 30]
   ];
@@ -489,7 +464,6 @@ function drawFlower(c, bud, open, sway) {
     }
   }
 
-  // Miolo em espiral detalhado
   const rc = lerp(16, 36, open);
   const my = baseY * 0.45;
   c.beginPath();
@@ -505,7 +479,6 @@ function drawFlower(c, bud, open, sway) {
     const sa = clamp01((open - 0.04) / 0.45);
     c.globalAlpha = sa;
 
-    // Espiral escura (profundidade)
     c.beginPath();
     const turns = Math.PI * 6.5;
     for (let t = 0; t <= turns; t += 0.1) {
@@ -519,7 +492,6 @@ function drawFlower(c, bud, open, sway) {
     c.lineWidth = 4.2;
     c.stroke();
 
-    // Espiral luminosa (bordas enroladas do miolo)
     c.beginPath();
     for (let t = 0; t <= turns; t += 0.1) {
       const r = rc * 0.94 * (t / turns);
@@ -534,7 +506,6 @@ function drawFlower(c, bud, open, sway) {
     c.globalAlpha = 1;
   }
 
-  // Cálice (base verde arredondada conectando o caule ao botão)
   if (open < 0.85) {
     c.globalAlpha = 1 - clamp01((open - 0.45) / 0.4);
     c.beginPath();
@@ -571,14 +542,11 @@ function drawScene(e, sway) {
   drawFlower(mctx, bud, open, sway);
 }
 
-/* ---------- brilhos e partículas (no mesmo estilo) ---------- */
-
 function drawStarGlint(x, y, size, alpha) {
   if (alpha <= 0.01) return;
   ctx.save();
   ctx.translate(x, y);
 
-  // Halo suave
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 1.6);
   g.addColorStop(0, `rgba(255, 236, 242, ${(alpha * 0.5).toFixed(3)})`);
   g.addColorStop(0.4, `rgba(240, 115, 155, ${(alpha * 0.2).toFixed(3)})`);
@@ -588,7 +556,6 @@ function drawStarGlint(x, y, size, alpha) {
   ctx.arc(0, 0, size * 1.6, 0, Math.PI * 2);
   ctx.fill();
 
-  // Cruz luminosa fina (4 pontas)
   ctx.strokeStyle = `rgba(255, 242, 246, ${(alpha * 0.72).toFixed(3)})`;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -604,7 +571,6 @@ function drawStarGlint(x, y, size, alpha) {
 function updateAndDrawEffects(e, dt, open, sway) {
   const fPos = sceneToScreen(FLOWER.x + sway, FLOWER.y);
 
-  // Spawna cintilações delicadas apenas AO LADO da rosa (nunca por cima dela)
   if (e >= nextGlintAt && e > T.bud[0] + 0.4 && glints.length < 8) {
     const side = Math.random() < 0.5 ? -1 : 1;
     const minRx = lerp(110, 215, easeOut(open)) * sceneScale;
@@ -620,7 +586,6 @@ function updateAndDrawEffects(e, dt, open, sway) {
     nextGlintAt = e + lerp(0.75, 0.45, open) + Math.random() * 0.45;
   }
 
-  // Spawna partículas tipográficas/luminosas subindo suavemente nas laterais da rosa
   if (e >= nextSparkAt && sparks.length < 24) {
     const side = Math.random() < 0.5 ? -1 : 1;
     const isUpper = e > T.bud[0] && Math.random() < 0.72;
@@ -652,7 +617,6 @@ function updateAndDrawEffects(e, dt, open, sway) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
 
-  // Desenha sparks
   ctx.font = `400 ${fontSize}px "JetBrains Mono", monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -673,7 +637,6 @@ function updateAndDrawEffects(e, dt, open, sway) {
     ctx.fillText(sp.ch, sp.x, sp.y);
   }
 
-  // Desenha cintilações
   for (let i = glints.length - 1; i >= 0; i -= 1) {
     const gl = glints[i];
     gl.age += dt;
@@ -689,8 +652,6 @@ function updateAndDrawEffects(e, dt, open, sway) {
   ctx.restore();
 }
 
-/* ---------- loop principal ---------- */
-
 function render(now) {
   if (!startTime) {
     startTime = now;
@@ -704,13 +665,11 @@ function render(now) {
   const bud = phase(e, T.bud);
   const stemP = phase(e, T.stem);
 
-  // Balanço bem leve após começar a abrir
   const sway = Math.sin(e * 0.85) * 4.5 * clamp01((e - T.bloom[0]) / 4);
 
   drawScene(e, sway);
   const data = mctx.getImageData(0, 0, cols, rows).data;
 
-  // Fundo escuro + halo luminoso suave atrás da rosa
   ctx.fillStyle = "#070406";
   ctx.fillRect(0, 0, width, height);
 
@@ -772,7 +731,6 @@ function render(now) {
         }
       }
 
-      // Entrada mais ágil, mantendo a construção caractere por caractere
       const target = clamp01((timer[i] - jitter[i] * 0.42) / 0.2) * Math.min(1, a * 1.25);
       const prev = vis[i];
       vis[i] += (target - vis[i]) * Math.min(1, dt * 10);
@@ -796,14 +754,12 @@ function render(now) {
       ctx.fillStyle = `rgba(${R | 0},${G | 0},${B | 0},${vis[i].toFixed(3)})`;
       ctx.fillText(ch, px, py);
 
-      // Passe aditivo bem discreto só no instante em que letras da flor nascem
       if (!isGreen && flash[i] > 0.55) {
         glowChars.push(ch, px, py, flash[i] * 0.32, R | 0, G | 0, B | 0);
       }
     }
   }
 
-  // Passe aditivo só nos caracteres mais brilhantes (efeito neon sutil sem pesar)
   if (glowChars.length > 0) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -817,7 +773,6 @@ function render(now) {
 
   updateAndDrawEffects(e, dt, open, sway);
 
-  // Só revela os textos depois que a rosa termina completamente de desabrochar
   if (!greetingShown && e >= T.bloom[1] + 0.9) {
     greetingShown = true;
     greeting.classList.add("visible");
